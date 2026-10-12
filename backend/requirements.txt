@@ -1,3 +1,5 @@
 uvicorn
 fastapi
-python-settings
+pydantic-settings
+sqlalchemy
+psycopg2-binary
