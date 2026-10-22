@@ -2,6 +2,12 @@ from fastapi import  FastAPI
 import uvicorn
 from fastapi.middleware.cors import CORSMiddleware
 from routers import habit
+from models import habitdb
+from database import Base, engine
+
+Base.metadata.create_all(bind = engine)
+
+
 
 app = FastAPI()
 
@@ -14,3 +20,5 @@ app.include_router(habit.router)
 if __name__ == "__main__":
     uvicorn.run("main:app", host ="127.0.0.1", port = 8000, reload = True) #Uvicorn special lines to run with Python main.py
 
+#Aprender:
+#Que son los entornos como venv y por que se usa

@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-class habitCreate(BaseModel):
+class HabitCreate(BaseModel):
     title : str
-    description : str = None
+    description : str | None = None
     isCompleted : bool = False
