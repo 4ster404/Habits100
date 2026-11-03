@@ -33,12 +33,20 @@ def edit_habit_by_id(habit : HabitCreate, id : int, db = Depends(db_dependency))
     habit_exist = db.query(HabitsDB).filter(HabitsDB.id == id).first()
     if not habit_exist:
         raise HTTPException(status_code = 404, detail="Habit not found")
-    habit_exist.title = habit.title
-    habit_exist.description = habit.description
-    habit_exist.isCompleted = habit.isCompleted
+    for key, value in habit.model_dump().items():
+        setattr(habit_exist, key, value)
     db.commit()
     db.refresh(habit_exist)
     return habit_exist
+
+@router.delete("/delete-habit/{id}")
+def delete_habit(id : int, db = Depends(db_dependency)):
+    habit_exist = db.query(HabitsDB).filter(HabitsDB.id == id).first()
+    if not habit_exist:
+        raise HTTPException(status_code= 404, detail="No such habit found")
+    db.delete(habit_exist)
+    db.commit()
+    return {"message":"Habit deleted"}
 
 
     
