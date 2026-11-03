@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from schemas.habit import HabitCreate
 from database import session, db_dependency
 from models.habitdb import HabitsDB
+from security import auth
 
 router = APIRouter(prefix = "/habit", tags=["create"])
 
