@@ -9,7 +9,7 @@ from models.user import Users
 
 context = CryptContext(schemes = ['argon2'], deprecated = "auto")
 
-oauth2_token = OAuth2PasswordBearer("users/login")
+oauth2_token = OAuth2PasswordBearer("users/token")
 
 def hash_password(password : str):
     return context.hash(password)

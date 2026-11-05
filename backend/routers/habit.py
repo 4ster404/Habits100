@@ -7,31 +7,35 @@ from security import auth
 router = APIRouter(prefix = "/habit", tags=["create"])
 
 @router.post("/")
-def create_habit(habit : HabitCreate, db = Depends(db_dependency)):
-    new_habit = HabitsDB(**habit.model_dump())
+def create_habit(habit : HabitCreate, db = Depends(db_dependency), current_user = Depends(auth.verify_username_db)):
+    new_habit = HabitsDB(**habit.model_dump(), user_id = current_user.id)
     db.add(new_habit)
     db.commit()
     db.refresh(new_habit)
     return new_habit
 
 @router.get("/")
-def get_habit(db = Depends(db_dependency)):
+def get_habit(db = Depends(db_dependency), current_user = Depends(auth.verify_username_db)):
     try:
-        habit = db.query(HabitsDB).all()
+        habit = db.query(HabitsDB).filter(current_user.id == HabitsDB.user_id).all()
         return habit
     except Exception as e:
         print(f"Error {e}")
 
 @router.get("/{id}")
-def get_habit_by_id(id = int, db = Depends(db_dependency)):
+def get_habit_by_id(id = int, db = Depends(db_dependency), current_user = Depends(auth.verify_username_db)):
     habitID = db.query(HabitsDB).filter(HabitsDB.id == id).first()
+    if habitID.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized")
     if not habitID:
         raise HTTPException(status_code = 404, detail="Habit not found")
     return habitID
 
 @router.put("/editHabit/{id}")
-def edit_habit_by_id(habit : HabitCreate, id : int, db = Depends(db_dependency)):
+def edit_habit_by_id(habit : HabitCreate, id : int, db = Depends(db_dependency), current_user = Depends(auth.verify_username_db)):
     habit_exist = db.query(HabitsDB).filter(HabitsDB.id == id).first()
+    if habit_exist.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized")
     if not habit_exist:
         raise HTTPException(status_code = 404, detail="Habit not found")
     for key, value in habit.model_dump().items():
@@ -41,8 +45,10 @@ def edit_habit_by_id(habit : HabitCreate, id : int, db = Depends(db_dependency))
     return habit_exist
 
 @router.delete("/delete-habit/{id}")
-def delete_habit(id : int, db = Depends(db_dependency)):
+def delete_habit(id : int, db = Depends(db_dependency), current_user = Depends(auth.verify_username_db)):
     habit_exist = db.query(HabitsDB).filter(HabitsDB.id == id).first()
+    if habit_exist.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized")
     if not habit_exist:
         raise HTTPException(status_code= 404, detail="No such habit found")
     db.delete(habit_exist)
