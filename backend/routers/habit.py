@@ -6,7 +6,7 @@ from security import auth
 
 router = APIRouter(prefix = "/habit", tags=["create"])
 
-@router.post("/")
+@router.post("/create-habit")
 def create_habit(habit : HabitCreate, db = Depends(db_dependency), current_user = Depends(auth.verify_username_db)):
     new_habit = HabitsDB(**habit.model_dump(), user_id = current_user.id)
     db.add(new_habit)
@@ -14,7 +14,7 @@ def create_habit(habit : HabitCreate, db = Depends(db_dependency), current_user 
     db.refresh(new_habit)
     return new_habit
 
-@router.get("/")
+@router.get("/get-habit")
 def get_habit(db = Depends(db_dependency), current_user = Depends(auth.verify_username_db)):
     try:
         habit = db.query(HabitsDB).filter(current_user.id == HabitsDB.user_id).all()

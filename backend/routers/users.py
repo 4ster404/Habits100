@@ -32,9 +32,9 @@ def create_user(user : UserCreate, db = Depends(db_dependency)):
 def login_user(user : UserCreate, db = Depends(db_dependency)):
     user_exist = db.query(Users).filter(Users.username == user.username).first()
     if not user_exist:
-        raise HTTPException(status_code=404, detail="Invalid credentials")
+        raise HTTPException(status_code=401, detail="Invalid credentials")
     if not auth.verify_password(user.password, user_exist.password):
-        raise HTTPException(status_code=404, detail="invalid credentials")
+        raise HTTPException(status_code=401, detail="invalid credentials")
     token = auth.create_token({"sub" : user_exist.username})
     return {"token" : token, "token_type": "bearer"}
 
